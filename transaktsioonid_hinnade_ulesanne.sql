@@ -83,13 +83,13 @@ Select * from tblPhysicalAddress
 
 --
 
-UPDATE tblMailingAddress
-SET City = 'LONDON12'
-WHERE EmployeeNumber = 101;
+update tblMailingAddress
+set City = 'LONDON12'
+where EmployeeNumber = 101
 
-UPDATE tblPhysicalAddress
-SET City = 'LONDON LONDON'
-WHERE EmployeeNumber = 101;
+update tblPhysicalAddress
+set City = 'LONDON LONDON'
+where EmployeeNumber = 101
 
 Select * from tblMailingAddress
 Select * from tblPhysicalAddress
@@ -97,208 +97,184 @@ Select * from tblPhysicalAddress
 ---
 /**osa2**/
 
-CREATE TABLE tblArveldusarve
-(
-    KontoId int NOT NULL PRIMARY KEY,
+create table tblArveldusarve (
+    KontoId int not null primary key,
     KliendiNr int,
     Omanik nvarchar(30),
-    Saldo decimal(10, 2) CHECK (Saldo >= 0)
-);
+    Saldo decimal(10,2) check (Saldo >= 0)
+)
 
-CREATE TABLE tblHoiusarve
-(
-    KontoId int NOT NULL PRIMARY KEY,
+create table tblHoiusarve (
+    KontoId int not null primary key,
     KliendiNr int,
     Omanik nvarchar(30),
-    Saldo decimal(10, 2) CHECK (Saldo >= 0)
-);
+    Saldo decimal(10,2) check (Saldo >= 0)
+)
 
-INSERT INTO tblArveldusarve (KontoId, KliendiNr, Omanik, Saldo)
-VALUES (1, 201, 'Mari Maasikas', 500.00);
-
-INSERT INTO tblHoiusarve (KontoId, KliendiNr, Omanik, Saldo)
-VALUES (1, 201, 'Mari Maasikas', 1000.00);
+insert into tblArveldusarve values (1, 201, 'Mari Maasikas', 500.00)
+insert into tblHoiusarve values (1, 201, 'Mari Maasikas', 1000.00)
 
 Select * from tblArveldusarve
 Select * from tblHoiusarve
 
 --
 
-CREATE PROCEDURE spUlekanne
-AS
-BEGIN
-    BEGIN TRY
-        BEGIN TRANSACTION;
+create procedure spUlekanne
+as
+begin
+    begin try
+        begin transaction
+            update tblHoiusarve set Saldo = Saldo + 200
+            where KliendiNr = 201
 
-        UPDATE tblHoiusarve SET Saldo = Saldo + 200.00
-        WHERE KliendiNr = 201;
+            update tblArveldusarve set Saldo = Saldo - 200
+            where KliendiNr = 201
+        commit transaction
+    end try
+    begin catch
+        rollback transaction
+    end catch
+end
 
-        UPDATE tblArveldusarve SET Saldo = Saldo - 200.00
-        WHERE KliendiNr = 201;
+exec spUlekanne
 
-        COMMIT TRANSACTION;
-    END TRY
-    BEGIN CATCH
-        ROLLBACK TRANSACTION;
-    END CATCH
-END;
-GO
-
-EXEC spUlekanne;
-
-SELECT * FROM tblArveldusarve;
-SELECT * FROM tblHoiusarve;
+select * from tblArveldusarve
+select * from tblHoiusarve
 
 --
 
-ALTER PROCEDURE spUlekanne
-AS
-BEGIN
-    BEGIN TRY
-        BEGIN TRANSACTION;
+alter procedure spUlekanne
+as
+begin
+    begin try
+        begin transaction
+            update tblHoiusarve set Saldo = Saldo + 1000
+            where KliendiNr = 201
 
-        UPDATE tblHoiusarve SET Saldo = Saldo + 1000.00
-        WHERE KliendiNr = 201;
+            update tblArveldusarve set Saldo = Saldo - 1000
+            where KliendiNr = 201
+        commit transaction
+    end try
+    begin catch
+        rollback transaction
+    end catch
+end
 
-        UPDATE tblArveldusarve SET Saldo = Saldo - 1000.00
-        WHERE KliendiNr = 201;
+exec spUlekanne
 
-        COMMIT TRANSACTION;
-    END TRY
-    BEGIN CATCH
-        ROLLBACK TRANSACTION;
-    END CATCH
-END;
-GO
-
-EXEC spUlekanne;
-
-SELECT * FROM tblArveldusarve;
-SELECT * FROM tblHoiusarve;
+select * from tblArveldusarve
+select * from tblHoiusarve
 
 --
 
-UPDATE tblHoiusarve
-SET Saldo = Saldo + 1000.00
-WHERE KliendiNr = 201;
+update tblHoiusarve
+set Saldo = Saldo + 1000
+where KliendiNr = 201
 
-UPDATE tblArveldusarve
-SET Saldo = Saldo - 1000.00
-WHERE KliendiNr = 201;
+update tblArveldusarve
+set Saldo = Saldo - 1000
+where KliendiNr = 201
 
-SELECT * FROM tblArveldusarve;
-SELECT * FROM tblHoiusarve;
+select * from tblArveldusarve
+select * from tblHoiusarve
 
 --
 
-ALTER PROCEDURE spUlekanne
-    @Summa decimal(10, 2)
-AS
-BEGIN
-    BEGIN TRY
-        BEGIN TRANSACTION;
+alter procedure spUlekanne
+    @Summa decimal(10,2)
+as
+begin
+    begin try
+        begin transaction
+            update tblHoiusarve set Saldo = Saldo + @Summa
+            where KliendiNr = 201
 
-        UPDATE tblHoiusarve SET Saldo = Saldo + @Summa
-        WHERE KliendiNr = 201;
+            update tblArveldusarve set Saldo = Saldo - @Summa
+            where KliendiNr = 201
+        commit transaction
+    end try
+    begin catch
+        rollback transaction
+    end catch
+end
 
-        UPDATE tblArveldusarve SET Saldo = Saldo - @Summa
-        WHERE KliendiNr = 201;
+exec spUlekanne @Summa = 50
 
-        COMMIT TRANSACTION;
-    END TRY
-    BEGIN CATCH
-        ROLLBACK TRANSACTION;
-    END CATCH
-END;
-GO
-
-EXEC spUlekanne @Summa = 50;
-
-SELECT * FROM tblArveldusarve;
-SELECT * FROM tblHoiusarve;
+select * from tblArveldusarve
+select * from tblHoiusarve
 
 --
 /**osa3**/
 
-CREATE TABLE tblLadu
-(
-    ToodeId int NOT NULL PRIMARY KEY,
+create table tblLadu (
+    ToodeId int not null primary key,
     Nimetus nvarchar(50),
-    Hind decimal(10, 2),
-    KogusLaus int CHECK (KogusLaus >= 0)
-);
+    Hind decimal(10,2),
+    KogusLaus int check (KogusLaus >= 0)
+)
 
-CREATE TABLE tblTellimus
-(
-    TellimusId int NOT NULL PRIMARY KEY,
+create table tblTellimus (
+    TellimusId int not null primary key,
     ToodeId int,
     Klient nvarchar(50),
     KogusTellitud int
-);
+)
 
-INSERT INTO tblLadu (ToodeId, Nimetus, Hind, KogusLaus)
-VALUES
-    (1, 'Hiir', 25.00, 10),
-    (2, 'Klaviatuur', 60.00, 5),
-    (3, 'Monitor', 180.00, 4);
+insert into tblLadu values (1, 'Hiir', 25, 10)
+insert into tblLadu values (2, 'Klaviatuur', 60, 5)
+insert into tblLadu values (3, 'Monitor', 180, 4)
 
-INSERT INTO tblTellimus (TellimusId, ToodeId, Klient, KogusTellitud)
-VALUES
-    (1, 1, 'Juku Tamm', 1),
-    (2, 2, 'Kati Kask', 1),
-    (3, 3, 'Mati Mets', 1);
+insert into tblTellimus values (1, 1, 'Juku Tamm', 1)
+insert into tblTellimus values (2, 2, 'Kati Kask', 1)
+insert into tblTellimus values (3, 3, 'Mati Mets', 1)
 
-SELECT * FROM tblLadu;
-SELECT * FROM tblTellimus;
+select * from tblLadu
+select * from tblTellimus
 
 --
 
-Create Procedure spTeeTellimus
+create procedure spTeeTellimus
 as
-Begin
-    Begin Try
-        Begin Transaction
-            Update tblLadu set KogusLaus = KogusLaus - 2
+begin
+    begin try
+        begin transaction
+            update tblLadu set KogusLaus = KogusLaus - 2
             where ToodeId = 1
 
-            Update tblTellimus set KogusTellitud = KogusTellitud + 2
+            update tblTellimus set KogusTellitud = KogusTellitud + 2
             where TellimusId = 1
-        Commit Transaction
-        Print 'Transaction Committed'
-    End Try
-    Begin Catch
-        Rollback Transaction
-        Print 'Transaction Rolled Back'
-        Print ERROR_MESSAGE()
-    End Catch
-End
+        commit transaction
+    end try
+    begin catch
+        rollback transaction
+        print error_message()
+    end catch
+end
 
-EXEC spTeeTellimus
+exec spTeeTellimus
 
-SELECT * FROM tblLadu;
-SELECT * FROM tblTellimus;
+select * from tblLadu
+select * from tblTellimus
 
-Alter Procedure spTeeTellimus
+alter procedure spTeeTellimus
 as
-Begin
-    Begin Try
-        Begin Transaction
-            Update tblLadu set KogusLaus = KogusLaus - 50
+begin
+    begin try
+        begin transaction
+            update tblLadu set KogusLaus = KogusLaus - 50
             where ToodeId = 1
 
-            Update tblTellimus set KogusTellitud = KogusTellitud + 50
+            update tblTellimus set KogusTellitud = KogusTellitud + 50
             where TellimusId = 1
-        Commit Transaction
-        Print 'Transaction Committed'
-    End Try
-    Begin Catch
-        Rollback Transaction
-        Print 'Transaction Rolled Back'
-        Print ERROR_MESSAGE()
-    End Catch
-End
+        commit transaction
+    end try
+    begin catch
+        rollback transaction
+        print error_message()
+    end catch
+end
 
-EXEC spTeeTellimus
+exec spTeeTellimus
 
-SELECT * FROM tblLadu;
-SELECT * FROM tblTellimus;
+select * from tblLadu
+select * from tblTellimus
